@@ -215,4 +215,33 @@ startxref
 %%EOF
 
 ```
-
+主要关注 Encrypt 199 0
+```
+retval = {COSDictionary@2086} "COSDictionary{COSName{StrF}:COSName{Identity};COSName{EncryptMetadata}:false;COSName{EFF}:COSName{StdCF};COSName{CF}:COSDictionary{COSName{StdCF}:COSDictionary{COSName{CFM}:COSName{AESV2};COSName{AuthEvent}:COSName{EFOpen};COSName{Length}:COSInt{16};};};COSName{StmF}:-71117602;COSName{U}:COSString{#ôÔ\k³Ù~…ˆë•+9pó
+   	0 = {LinkedHashMap$Entry@2218} "COSName{StrF}" -> "COSName{Identity}"
+	1 = {LinkedHashMap$Entry@2219} "COSName{EncryptMetadata}" -> "false"
+	2 = {LinkedHashMap$Entry@2220} "COSName{EFF}" -> "COSName{StdCF}"
+	3 = {LinkedHashMap$Entry@2221} "COSName{CF}" -> "COSDictionary{COSName{StdCF}:COSDictionary{COSName{CFM}:COSName{AESV2};COSName{AuthEvent}:COSName{EFOpen};COSName{Length}:COSInt{16};};}"
+	 key = {COSName@2138} "COSName{CF}"
+	 value = {COSDictionary@2123} "COSDictionary{COSName{StdCF}:COSDictionary{COSName{CFM}:COSName{AESV2};COSName{AuthEvent}:COSName{EFOpen};COSName{Length}:COSInt{16};};}"
+	  needToBeUpdated = false
+	  items = {LinkedHashMap@2255}  size = 1
+	   0 = {LinkedHashMap$Entry@2258} "COSName{StdCF}" -> "COSDictionary{COSName{CFM}:COSName{AESV2};COSName{AuthEvent}:COSName{EFOpen};COSName{Length}:COSInt{16};}"
+		key = {COSName@2100} "COSName{StdCF}"
+		value = {COSDictionary@2104} "COSDictionary{COSName{CFM}:COSName{AESV2};COSName{AuthEvent}:COSName{EFOpen};COSName{Length}:COSInt{16};}"
+		 needToBeUpdated = false
+		 items = {LinkedHashMap@2263}  size = 3
+		  0 = {LinkedHashMap$Entry@2266} "COSName{CFM}" -> "COSName{AESV2}"
+		  1 = {LinkedHashMap$Entry@2267} "COSName{AuthEvent}" -> "COSName{EFOpen}"
+		  2 = {LinkedHashMap$Entry@2268} "COSName{Length}" -> "COSInt{16}"
+		 direct = true
+	  direct = true
+	4 = {LinkedHashMap$Entry@2222} "COSName{StmF}" -> "COSName{Identity}"
+	5 = {LinkedHashMap$Entry@2223} "COSName{U}" -> "COSString{#ôÔ\k³Ù~…ˆë•+9pó
+	6 = {LinkedHashMap$Entry@2224} "COSName{Length}" -> "COSInt{128}"
+	7 = {LinkedHashMap$Entry@2225} "COSName{V}" -> "COSInt{4}"
+	8 = {LinkedHashMap$Entry@2226} "COSName{O}" -> "COSString{ËÆÃ1ƒ,£0É‚PÞtGC‘¡¨×3−ãÇla6£˙q−}"
+	9 = {LinkedHashMap$Entry@2227} "COSName{P}" -> "COSInt{-1852}"
+	10 = {LinkedHashMap$Entry@2228} "COSName{Filter}" -> "COSName{Standard}"
+	11 = {LinkedHashMap$Entry@2229} "COSName{R}" -> "COSInt{4}"
+```
