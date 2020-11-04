@@ -245,3 +245,18 @@ retval = {COSDictionary@2086} "COSDictionary{COSName{StrF}:COSName{Identity};COS
 	10 = {LinkedHashMap$Entry@2228} "COSName{Filter}" -> "COSName{Standard}"
 	11 = {LinkedHashMap$Entry@2229} "COSName{R}" -> "COSInt{4}"
 ```
+```
+7.3.4 String Objects
+7.3.4.1 General
+A string object shall consist of a series of zero or more bytes. String objects are not integer objects, but are stored in a more compact format. The length of a string may be subject to implementation limits; see Annex C.
+String objects shall be written in one of the following two ways:
+•As a sequence of literal characters enclosed in parentheses ( ) (using LEFT PARENTHESIS (28h) and RIGHT PARENThESIS (29h)); see 7.3.4.2, "Literal Strings."
+•As hexadecimal data enclosed in angle brackets < > (using LESS-THAN SIGN (3Ch) and GREATER-THAN SIGN (3Eh)); see 7.3.4.3, "Hexadecimal Strings."
+NOTEIn many contexts, conventions exist for the interpretation of the contents of a string value. This sub-clause defines only the basic syntax for writing a string as a sequence of bytes; conventions or rules governing the contents of strings in particular contexts are described with the definition of those particular contexts
+
+字符串对象不是整数对象，而是以更紧凑的格式存储。compact 紧凑
+()包含的是文字字符串
+<>是 十六进制字符串 [<9ae85367580d82de0b6b784f57560ca0><df1e60594b262bc177963dfe8701ce0e>] ，其中[]代表数组Array
+
+
+```
