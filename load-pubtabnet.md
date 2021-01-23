@@ -53,27 +53,6 @@
         builder.append('\n').append("</tr>").append('\n');
     }
 
-    public static void main(String[] args) {
-
-        LoadJsonUtil util = new LoadJsonUtil();
-        // util.parsePubTabModel("C:\\Users\\zhongguo.gu\\Desktop\\PMC3496133_002_00.png.jsonl");
-        objectMapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
-        if (args == null || args.length == 0) {
-            logger.warn("input is empty,you should input json absolute path.");
-            return;
-        }
-        File jsonFile = new File(args[0]);
-
-        if (!jsonFile.exists()) {
-            logger.warn("json file {} is not exit.", args[0]);
-            return;
-        }
-        String outputDir = args.length > 1 ? args[1] : jsonFile.getParent();
-        util.parseAllIterator(args[0], outputDir);
-        //util.parseExample();
-    }
-
-
 
 
 ```
