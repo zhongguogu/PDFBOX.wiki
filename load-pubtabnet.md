@@ -15,87 +15,76 @@
 
     private static final int TABLE_BODY_ROW = 1;
 
- public void parse(PubTableNetModel pubTableNetModel, String ouputPath) {
-        HtmlContent html = pubTableNetModel.getHtml();
+ public void updateColspan(TableInfo tableInfo) {
+        int maxColumn = tableInfo.getMaxColumn();
+        List<TableRow> rows = tableInfo.getRows();
 
-        List<HtmlCell> htmlCells = html.getCells();
-        StructureContent structure = html.getStructure();
-        List<String> tokens = structure.getTokens();
-        TableRow current = null;
-        TableCell currentCell = null;
-        TableInfo tableInfo = new TableInfo();
-        int cellIdx = 0;
-        int rowIdx = 0;
-        int maxColumn = 0;
-        /**
-         * header =
-         */
-        int rowType = TABLE_BODY_ROW;
+        //主要用于跨行的表格
+        List<TableCell> reused = new ArrayList<>();
 
-        for (int idx = 0; idx < tokens.size(); idx++) {
-            String token = tokens.get(idx);
-            if (HEADER_START.equals(token)) {
-                rowType = TABLE_HEADER_ROW;
-            } else if (BODY_START.equals(token)) {
-                rowType = TABLE_BODY_ROW;
-            } else if (ROW_START.equals(token)) {
-                current = new TableRow(rowIdx);
-                current.setType(rowType);
-            } else if (token.startsWith(COLUMN_START)) {
-                currentCell = new TableCell();
-                currentCell.setId(cellIdx);
-                List<String> tempTokens = htmlCells.get(cellIdx).getTokens();
-
-                String text = tempTokens.stream().collect(Collectors.joining());
-                currentCell.setText(text);
-                currentCell.setRange(htmlCells.get(cellIdx).getBbox());
-                currentCell.setStartRow(rowIdx);
-                currentCell.setEndRow(rowIdx);
-            } else if (COLUMN_END.equals(token)) {
-                current.addCell(currentCell);
-                cellIdx++;
-                currentCell = null;
-            } else if (ROW_END.equals(token)) {
-                tableInfo.addRow(current);
-                rowIdx++;
-                maxColumn = Math.max(maxColumn, current.getCells().size());
-                current = null;
-            } else if (token.contains("colspan")) {
-                String[] split = token.split("=");
-                String span = split[1].trim().replace("\"", "");
-                if (split.length == 2 && NumberUtils.isDigits(span)) {
-                    currentCell.setColspan(Integer.parseInt(span));
-                }
-            } else if (token.contains("rowspan")) {
-                String[] split = token.split("=");
-                String span = split[1].trim().replace("\"", "");
-                if (split.length == 2 && NumberUtils.isDigits(span)) {
-                    currentCell.setRowspan(Integer.parseInt(span));
-                    currentCell.setStartRow(rowIdx);
-                    currentCell.setEndRow(rowIdx + Integer.parseInt(span) - 1);
+        for (int rowIdx = 0; rowIdx < rows.size(); rowIdx++) {
+            int currentIdx = rowIdx;
+            reused.removeIf(cell -> cell.getEndRow() < currentIdx);
+            TableRow row = rows.get(rowIdx);
+            List<TableCell> cells = row.getCells();
+            reused.removeIf(k -> k.getEndRow() < currentIdx);
+            if (cells.size() == maxColumn) {
+                for (int colIdx = 0; colIdx < cells.size(); colIdx++) {
+                    TableCell cell = cells.get(colIdx);
+                    cell.setStartCol(colIdx);
+                    cell.setEndCol(colIdx);
+                    if (cell.getRowspan() > 1) {
+                        reused.add(cell);
+                    }
                 }
 
+            } else {
+                List<TableCell> orderByColumns = reused.stream().sorted(Comparator.comparing(TableCell::getStartCol)).collect(Collectors.toList());
+                updateStartColumn(orderByColumns, cells, maxColumn);
+                cells.forEach(k -> {
+                    if (k.getRowspan() > 1) reused.add(k);
+                });
             }
-        }
-        tableInfo.setMaxColumn(maxColumn);
-        updateColspan(tableInfo);
-        updateParentId(tableInfo);
-        //updateLeftParentId(tableInfo);
-        
-        String s = outputTable(tableInfo);
-        try {
-            String s1 = objectMapper.writerWithDefaultPrettyPrinter().writeValueAsString(tableInfo);
-            File file = new File(ouputPath);
-            if (!file.exists()) {
-                file.mkdirs();
-            }
-            FileUtils.writeStringToFile(new File(ouputPath + File.separator + pubTableNetModel.getSplit() + File.separator + pubTableNetModel.getFileName() + ".html"), s);
-            FileUtils.writeStringToFile(new File(ouputPath + File.separator + pubTableNetModel.getSplit() + File.separator + pubTableNetModel.getFileName() + ".json"), s1);
-            logger.info("parse file {} successfully.", pubTableNetModel.getFileName());
-        } catch (Exception e) {
-            logger.error("failed. ", e);
+
+
         }
 
+
+    }
+
+    /**
+     * @param orderResuedByColumns 0-1  3-3
+     * @param cells
+     * @return
+     */
+
+    private void updateStartColumn(List<TableCell> orderResuedByColumns, List<TableCell> cells, int maxColumn) {
+        List<Integer> alreadyUsedColumn = new ArrayList<>();
+        for (TableCell orderResuedByColumn : orderResuedByColumns) {
+            int startIdx = orderResuedByColumn.getStartCol();
+            while (startIdx <= orderResuedByColumn.getEndCol()) {
+                alreadyUsedColumn.add(startIdx);
+                startIdx++;
+            }
+        }
+        List<Integer> allColumnIdxs = IntStream.range(0, maxColumn).boxed().collect(Collectors.toList());
+        allColumnIdxs.removeAll(alreadyUsedColumn);
+
+        for (TableCell cell : cells) {
+            if (allColumnIdxs.size() < 1) {
+                logger.error("wrong happened.");
+                break;
+            }
+            Integer startColumnIdx = allColumnIdxs.get(0);
+            cell.setStartCol(startColumnIdx);
+            cell.setEndCol(startColumnIdx + cell.getColspan() - 1);
+
+            while (startColumnIdx <= cell.getEndCol()) {
+                allColumnIdxs.remove(Integer.valueOf(startColumnIdx));
+                startColumnIdx++;
+            }
+
+        }
     }
 
 
