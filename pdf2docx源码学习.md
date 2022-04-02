@@ -26,3 +26,30 @@
 ```
 ###2、Page.py
 page.parse()
+### 3、处理shapes
+```
+  @debug_plot('Source Paths')
+    def _preprocess_shapes(self, raw):
+        '''Identify iso-oriented paths and convert vector graphic paths to pixmap.'''
+        # extract paths ed by `page.getDrawings()`
+        raw_paths = self.fitz_page.getDrawings()
+
+        # iso-oriented paths to shapes
+        paths = Paths(parent=self).restore(raw_paths)
+        shapes, iso_areas, exist_svg =** paths.to_shapes(self.settings['curve_path_ratio'])**
+        raw['shapes'] = shapes
+
+        # vector graphics (curved paths in general) to images
+        if exist_svg:
+            excluding_areas = iso_areas
+            excluding_areas.extend([block['bbox'] for block in raw['blocks'] if block['type']==1]) # normal images
+            images = ImagesExtractor.extract_vector_graphics(
+                self.fitz_page, excluding_areas, self.settings['clip_image_res_ratio'])
+            raw['blocks'].extend(images)
+
+        # Hyperlink is considered as a Shape
+        hyperlinks = self._preprocess_hyperlinks(self.fitz_page)
+        raw['shapes'].extend(hyperlinks)
+
+        return paths
+```
